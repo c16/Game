@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tap Rush - Mobile Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            overflow: hidden;
+            touch-action: none;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            max-width: 600px;
+        }
+
+        #start-screen, #game-over-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            z-index: 100;
+        }
+
+        #game-over-screen {
+            display: none;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.5em;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border: none;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #game-area {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        #hud {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 20px;
+            z-index: 10;
+        }
+
+        .hud-item {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 1.3em;
+            font-weight: bold;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 0.3s ease-in;
+            transition: transform 0.1s;
+        }
+
+        .circle:active {
+            transform: scale(0.8);
+        }
+
+        @keyframes fadeIn {
+            from {
+                transform: scale(0);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                transform: scale(1);
+                opacity: 1;
+            }
+            to {
+                transform: scale(0);
+                opacity: 0;
+            }
+        }
+
+        .pop {
+            animation: fadeOut 0.2s ease-out;
+        }
+
+        #final-score {
+            font-size: 2em;
+            margin: 20px 0;
+            color: #f5576c;
+        }
+
+        .instructions {
+            text-align: center;
+            padding: 0 20px;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="start-screen">
+            <h1>🎯 Tap Rush</h1>
+            <div class="subtitle">Tap the circles before they disappear!</div>
+            <div class="instructions">
+                <p>Tap as many circles as you can in 30 seconds. The faster you tap, the higher your score!</p>
+            </div>
+            <button id="start-btn" onclick="startGame()">START GAME</button>
+        </div>
+
+        <div id="game-over-screen">
+            <h1>Game Over!</h1>
+            <div id="final-score"></div>
+            <button onclick="restartGame()">PLAY AGAIN</button>
+        </div>
+
+        <div id="game-area">
+            <div id="hud">
+                <div class="hud-item">⏱️ <span id="timer">30</span>s</div>
+                <div class="hud-item">🎯 <span id="score">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let timeLeft = 30;
+        let gameActive = false;
+        let gameInterval;
+        let circleInterval;
+        let circles = [];
+
+        const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2'];
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            score = 0;
+            timeLeft = 30;
+            gameActive = true;
+            updateScore();
+            updateTimer();
+
+            gameInterval = setInterval(() => {
+                timeLeft--;
+                updateTimer();
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            circleInterval = setInterval(spawnCircle, 800);
+            spawnCircle();
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(gameInterval);
+            clearInterval(circleInterval);
+
+            circles.forEach(circle => {
+                if (circle.element) {
+                    circle.element.remove();
+                }
+            });
+            circles = [];
+
+            document.getElementById('final-score').textContent = `Your Score: ${score}`;
+            document.getElementById('game-over-screen').style.display = 'flex';
+        }
+
+        function restartGame() {
+            document.getElementById('game-over-screen').style.display = 'none';
+            startGame();
+        }
+
+        function spawnCircle() {
+            if (!gameActive) return;
+
+            const gameArea = document.getElementById('game-area');
+            const circle = document.createElement('div');
+            circle.className = 'circle';
+
+            const size = Math.random() * 60 + 40;
+            const x = Math.random() * (window.innerWidth - size - 40) + 20;
+            const y = Math.random() * (window.innerHeight - size - 120) + 100;
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const lifetime = Math.random() * 1000 + 1500;
+
+            circle.style.width = size + 'px';
+            circle.style.height = size + 'px';
+            circle.style.left = x + 'px';
+            circle.style.top = y + 'px';
+            circle.style.background = color;
+
+            const circleData = {
+                element: circle,
+                timeout: setTimeout(() => {
+                    if (circle.parentNode) {
+                        circle.classList.add('pop');
+                        setTimeout(() => circle.remove(), 200);
+                    }
+                    circles = circles.filter(c => c !== circleData);
+                }, lifetime)
+            };
+
+            circle.addEventListener('click', () => tapCircle(circleData));
+            circle.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                tapCircle(circleData);
+            });
+
+            gameArea.appendChild(circle);
+            circles.push(circleData);
+        }
+
+        function tapCircle(circleData) {
+            if (!gameActive) return;
+
+            score += 10;
+            updateScore();
+
+            clearTimeout(circleData.timeout);
+            circleData.element.classList.add('pop');
+
+            setTimeout(() => {
+                if (circleData.element.parentNode) {
+                    circleData.element.remove();
+                }
+            }, 200);
+
+            circles = circles.filter(c => c !== circleData);
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+        }
+
+        function updateTimer() {
+            document.getElementById('timer').textContent = timeLeft;
+        }
+    </script>
+</body>
+</html>
