@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Tap Rush - Mobile Game</title>
+    <title>Pixel Runner - Platform Game</title>
     <style>
         * {
             margin: 0;
@@ -14,20 +14,25 @@
 
         body {
             font-family: 'Arial', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #000;
             overflow: hidden;
             touch-action: none;
             height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
         }
 
         #game-container {
             width: 100%;
             height: 100vh;
             position: relative;
-            max-width: 600px;
+            background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 50%, #90EE90 100%);
+        }
+
+        #canvas {
+            display: block;
+            width: 100%;
+            height: calc(100vh - 120px);
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
         }
 
         #start-screen, #game-over-screen {
@@ -40,7 +45,7 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            background: rgba(0, 0, 0, 0.8);
+            background: rgba(0, 0, 0, 0.9);
             color: white;
             z-index: 100;
         }
@@ -53,6 +58,7 @@
             font-size: 3em;
             margin-bottom: 20px;
             text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+            color: #FFD700;
         }
 
         .subtitle {
@@ -71,21 +77,16 @@
             cursor: pointer;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
             transition: transform 0.2s;
+            margin: 10px;
         }
 
         button:active {
             transform: scale(0.95);
         }
 
-        #game-area {
-            width: 100%;
-            height: 100%;
-            position: relative;
-        }
-
         #hud {
             position: absolute;
-            top: 20px;
+            top: 10px;
             left: 0;
             right: 0;
             display: flex;
@@ -95,57 +96,59 @@
         }
 
         .hud-item {
-            background: rgba(255, 255, 255, 0.9);
-            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px 15px;
             border-radius: 20px;
-            font-size: 1.3em;
+            font-size: 1.2em;
             font-weight: bold;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
         }
 
-        .circle {
+        #controls {
             position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 120px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .control-btn {
+            width: 70px;
+            height: 70px;
             border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+            border: 3px solid rgba(0, 0, 0, 0.5);
+            font-size: 2em;
+            display: flex;
+            justify-content: center;
+            align-items: center;
             cursor: pointer;
+            user-select: none;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-            animation: fadeIn 0.3s ease-in;
-            transition: transform 0.1s;
+            transition: transform 0.1s, background 0.1s;
         }
 
-        .circle:active {
-            transform: scale(0.8);
+        .control-btn:active {
+            transform: scale(0.9);
+            background: rgba(255, 255, 255, 1);
         }
 
-        @keyframes fadeIn {
-            from {
-                transform: scale(0);
-                opacity: 0;
-            }
-            to {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-
-        @keyframes fadeOut {
-            from {
-                transform: scale(1);
-                opacity: 1;
-            }
-            to {
-                transform: scale(0);
-                opacity: 0;
-            }
-        }
-
-        .pop {
-            animation: fadeOut 0.2s ease-out;
+        .d-pad {
+            display: flex;
+            gap: 10px;
         }
 
         #final-score {
             font-size: 2em;
             margin: 20px 0;
-            color: #f5576c;
+            color: #FFD700;
         }
 
         .instructions {
@@ -154,76 +157,311 @@
             max-width: 400px;
             line-height: 1.6;
         }
+
+        #music-toggle {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 50px;
+            height: 50px;
+            font-size: 1.5em;
+            z-index: 101;
+            padding: 5px;
+        }
     </style>
 </head>
 <body>
     <div id="game-container">
+        <button id="music-toggle" onclick="toggleMusic()">🔊</button>
+
         <div id="start-screen">
-            <h1>🎯 Tap Rush</h1>
-            <div class="subtitle">Tap the circles before they disappear!</div>
+            <h1>🏃 Pixel Runner</h1>
+            <div class="subtitle">Jump and collect coins!</div>
             <div class="instructions">
-                <p>Tap as many circles as you can in 30 seconds. The faster you tap, the higher your score!</p>
+                <p>Use arrow buttons to move left/right and jump. Avoid spikes and collect coins. How far can you go?</p>
             </div>
-            <button id="start-btn" onclick="startGame()">START GAME</button>
+            <button onclick="startGame()">START GAME</button>
         </div>
 
         <div id="game-over-screen">
             <h1>Game Over!</h1>
             <div id="final-score"></div>
+            <div id="final-distance"></div>
             <button onclick="restartGame()">PLAY AGAIN</button>
         </div>
 
-        <div id="game-area">
-            <div id="hud">
-                <div class="hud-item">⏱️ <span id="timer">30</span>s</div>
-                <div class="hud-item">🎯 <span id="score">0</span></div>
+        <div id="hud">
+            <div class="hud-item">💰 <span id="score">0</span></div>
+            <div class="hud-item">📍 <span id="distance">0</span>m</div>
+        </div>
+
+        <canvas id="canvas"></canvas>
+
+        <div id="controls">
+            <div class="d-pad">
+                <div class="control-btn" id="left-btn">⬅️</div>
+                <div class="control-btn" id="right-btn">➡️</div>
             </div>
+            <div class="control-btn" id="jump-btn">⬆️</div>
         </div>
     </div>
 
     <script>
-        let score = 0;
-        let timeLeft = 30;
-        let gameActive = false;
-        let gameInterval;
-        let circleInterval;
-        let circles = [];
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
 
-        const colors = ['#FF6B6B', '#4ECDC4', '#45B7D1', '#FFA07A', '#98D8C8', '#F7DC6F', '#BB8FCE', '#85C1E2'];
+        // Set canvas size
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight - 120;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Audio Context
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        let musicEnabled = true;
+        let backgroundMusicInterval = null;
+
+        // Sound Effects
+        function playSound(type) {
+            if (!musicEnabled) return;
+
+            const oscillator = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            switch(type) {
+                case 'jump':
+                    oscillator.frequency.setValueAtTime(300, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(500, audioCtx.currentTime + 0.1);
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.1);
+                    break;
+                case 'coin':
+                    oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(1200, audioCtx.currentTime + 0.1);
+                    gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.1);
+                    break;
+                case 'hit':
+                    oscillator.type = 'sawtooth';
+                    oscillator.frequency.setValueAtTime(200, audioCtx.currentTime);
+                    oscillator.frequency.exponentialRampToValueAtTime(50, audioCtx.currentTime + 0.3);
+                    gainNode.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                    oscillator.start(audioCtx.currentTime);
+                    oscillator.stop(audioCtx.currentTime + 0.3);
+                    break;
+            }
+        }
+
+        // Background Music
+        function playBackgroundMusic() {
+            if (!musicEnabled) return;
+
+            const notes = [
+                {freq: 523.25, duration: 0.2}, // C
+                {freq: 587.33, duration: 0.2}, // D
+                {freq: 659.25, duration: 0.2}, // E
+                {freq: 698.46, duration: 0.2}, // F
+                {freq: 783.99, duration: 0.2}, // G
+                {freq: 659.25, duration: 0.2}, // E
+                {freq: 587.33, duration: 0.4}, // D
+            ];
+
+            let noteIndex = 0;
+
+            function playNote() {
+                if (!musicEnabled) return;
+
+                const note = notes[noteIndex];
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                oscillator.type = 'square';
+                oscillator.frequency.setValueAtTime(note.freq, audioCtx.currentTime);
+
+                gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + note.duration);
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                oscillator.start(audioCtx.currentTime);
+                oscillator.stop(audioCtx.currentTime + note.duration);
+
+                noteIndex = (noteIndex + 1) % notes.length;
+            }
+
+            backgroundMusicInterval = setInterval(playNote, 250);
+        }
+
+        function toggleMusic() {
+            musicEnabled = !musicEnabled;
+            document.getElementById('music-toggle').textContent = musicEnabled ? '🔊' : '🔇';
+
+            if (musicEnabled && gameActive) {
+                playBackgroundMusic();
+            } else {
+                if (backgroundMusicInterval) {
+                    clearInterval(backgroundMusicInterval);
+                }
+            }
+        }
+
+        // Game variables
+        let gameActive = false;
+        let score = 0;
+        let distance = 0;
+        let cameraX = 0;
+
+        const player = {
+            x: 100,
+            y: 0,
+            width: 30,
+            height: 40,
+            velocityY: 0,
+            velocityX: 0,
+            jumping: false,
+            gravity: 0.8,
+            jumpPower: -15,
+            speed: 5
+        };
+
+        let platforms = [];
+        let coins = [];
+        let spikes = [];
+        let keys = {left: false, right: false};
+
+        // Controls
+        document.getElementById('left-btn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.left = true;
+        });
+        document.getElementById('left-btn').addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.left = false;
+        });
+        document.getElementById('right-btn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            keys.right = true;
+        });
+        document.getElementById('right-btn').addEventListener('touchend', (e) => {
+            e.preventDefault();
+            keys.right = false;
+        });
+        document.getElementById('jump-btn').addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            jump();
+        });
+
+        // Keyboard controls
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') keys.left = true;
+            if (e.key === 'ArrowRight') keys.right = true;
+            if (e.key === 'ArrowUp' || e.key === ' ') jump();
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft') keys.left = false;
+            if (e.key === 'ArrowRight') keys.right = false;
+        });
+
+        function jump() {
+            if (!player.jumping && gameActive) {
+                player.velocityY = player.jumpPower;
+                player.jumping = true;
+                playSound('jump');
+            }
+        }
+
+        function generateLevel() {
+            platforms = [];
+            coins = [];
+            spikes = [];
+
+            // Ground
+            for (let i = 0; i < 100; i++) {
+                platforms.push({
+                    x: i * 100,
+                    y: canvas.height - 50,
+                    width: 100,
+                    height: 50,
+                    type: 'ground'
+                });
+            }
+
+            // Floating platforms
+            for (let i = 0; i < 50; i++) {
+                const x = 200 + i * 300 + Math.random() * 200;
+                const y = canvas.height - 150 - Math.random() * 200;
+                const width = 80 + Math.random() * 120;
+
+                platforms.push({
+                    x: x,
+                    y: y,
+                    width: width,
+                    height: 20,
+                    type: 'platform'
+                });
+
+                // Add coins above platforms
+                if (Math.random() > 0.3) {
+                    for (let j = 0; j < 3; j++) {
+                        coins.push({
+                            x: x + j * 25 + 20,
+                            y: y - 50 - Math.random() * 50,
+                            width: 20,
+                            height: 20,
+                            collected: false
+                        });
+                    }
+                }
+
+                // Add spikes on some platforms
+                if (Math.random() > 0.7) {
+                    spikes.push({
+                        x: x + width / 2 - 15,
+                        y: y - 20,
+                        width: 30,
+                        height: 20
+                    });
+                }
+            }
+        }
 
         function startGame() {
             document.getElementById('start-screen').style.display = 'none';
-            score = 0;
-            timeLeft = 30;
             gameActive = true;
+            score = 0;
+            distance = 0;
+            cameraX = 0;
+
+            player.x = 100;
+            player.y = canvas.height - 200;
+            player.velocityY = 0;
+            player.velocityX = 0;
+            player.jumping = false;
+
+            generateLevel();
             updateScore();
-            updateTimer();
-
-            gameInterval = setInterval(() => {
-                timeLeft--;
-                updateTimer();
-                if (timeLeft <= 0) {
-                    endGame();
-                }
-            }, 1000);
-
-            circleInterval = setInterval(spawnCircle, 800);
-            spawnCircle();
+            playBackgroundMusic();
+            gameLoop();
         }
 
         function endGame() {
             gameActive = false;
-            clearInterval(gameInterval);
-            clearInterval(circleInterval);
-
-            circles.forEach(circle => {
-                if (circle.element) {
-                    circle.element.remove();
-                }
-            });
-            circles = [];
-
-            document.getElementById('final-score').textContent = `Your Score: ${score}`;
+            if (backgroundMusicInterval) {
+                clearInterval(backgroundMusicInterval);
+            }
+            document.getElementById('final-score').textContent = `Coins: ${score}`;
+            document.getElementById('final-distance').textContent = `Distance: ${Math.floor(distance)}m`;
             document.getElementById('game-over-screen').style.display = 'flex';
         }
 
@@ -232,70 +470,138 @@
             startGame();
         }
 
-        function spawnCircle() {
-            if (!gameActive) return;
-
-            const gameArea = document.getElementById('game-area');
-            const circle = document.createElement('div');
-            circle.className = 'circle';
-
-            const size = Math.random() * 60 + 40;
-            const x = Math.random() * (window.innerWidth - size - 40) + 20;
-            const y = Math.random() * (window.innerHeight - size - 120) + 100;
-            const color = colors[Math.floor(Math.random() * colors.length)];
-            const lifetime = Math.random() * 1000 + 1500;
-
-            circle.style.width = size + 'px';
-            circle.style.height = size + 'px';
-            circle.style.left = x + 'px';
-            circle.style.top = y + 'px';
-            circle.style.background = color;
-
-            const circleData = {
-                element: circle,
-                timeout: setTimeout(() => {
-                    if (circle.parentNode) {
-                        circle.classList.add('pop');
-                        setTimeout(() => circle.remove(), 200);
-                    }
-                    circles = circles.filter(c => c !== circleData);
-                }, lifetime)
-            };
-
-            circle.addEventListener('click', () => tapCircle(circleData));
-            circle.addEventListener('touchstart', (e) => {
-                e.preventDefault();
-                tapCircle(circleData);
-            });
-
-            gameArea.appendChild(circle);
-            circles.push(circleData);
-        }
-
-        function tapCircle(circleData) {
-            if (!gameActive) return;
-
-            score += 10;
-            updateScore();
-
-            clearTimeout(circleData.timeout);
-            circleData.element.classList.add('pop');
-
-            setTimeout(() => {
-                if (circleData.element.parentNode) {
-                    circleData.element.remove();
-                }
-            }, 200);
-
-            circles = circles.filter(c => c !== circleData);
-        }
-
         function updateScore() {
             document.getElementById('score').textContent = score;
+            document.getElementById('distance').textContent = Math.floor(distance);
         }
 
-        function updateTimer() {
-            document.getElementById('timer').textContent = timeLeft;
+        function gameLoop() {
+            if (!gameActive) return;
+
+            // Clear canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Update player position
+            if (keys.left) player.velocityX = -player.speed;
+            else if (keys.right) player.velocityX = player.speed;
+            else player.velocityX = 0;
+
+            player.x += player.velocityX;
+            player.velocityY += player.gravity;
+            player.y += player.velocityY;
+
+            // Update distance
+            distance = player.x / 50;
+
+            // Camera follows player
+            cameraX = player.x - canvas.width / 3;
+
+            // Platform collision
+            player.jumping = true;
+            platforms.forEach(platform => {
+                if (player.x + player.width > platform.x &&
+                    player.x < platform.x + platform.width &&
+                    player.y + player.height > platform.y &&
+                    player.y + player.height < platform.y + 20 &&
+                    player.velocityY > 0) {
+                    player.y = platform.y - player.height;
+                    player.velocityY = 0;
+                    player.jumping = false;
+                }
+            });
+
+            // Coin collection
+            coins.forEach(coin => {
+                if (!coin.collected &&
+                    player.x + player.width > coin.x &&
+                    player.x < coin.x + coin.width &&
+                    player.y + player.height > coin.y &&
+                    player.y < coin.y + coin.height) {
+                    coin.collected = true;
+                    score++;
+                    updateScore();
+                    playSound('coin');
+                }
+            });
+
+            // Spike collision
+            spikes.forEach(spike => {
+                if (player.x + player.width > spike.x &&
+                    player.x < spike.x + spike.width &&
+                    player.y + player.height > spike.y &&
+                    player.y < spike.y + spike.height) {
+                    playSound('hit');
+                    endGame();
+                }
+            });
+
+            // Fall off screen
+            if (player.y > canvas.height) {
+                endGame();
+            }
+
+            // Draw everything with camera offset
+            ctx.save();
+            ctx.translate(-cameraX, 0);
+
+            // Draw platforms
+            platforms.forEach(platform => {
+                if (platform.type === 'ground') {
+                    ctx.fillStyle = '#8B4513';
+                } else {
+                    ctx.fillStyle = '#2ECC71';
+                }
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+
+                // Platform outline
+                ctx.strokeStyle = '#1E8449';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+            });
+
+            // Draw coins
+            coins.forEach(coin => {
+                if (!coin.collected) {
+                    ctx.fillStyle = '#FFD700';
+                    ctx.beginPath();
+                    ctx.arc(coin.x + coin.width/2, coin.y + coin.height/2, coin.width/2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#FFA500';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+            });
+
+            // Draw spikes
+            spikes.forEach(spike => {
+                ctx.fillStyle = '#E74C3C';
+                ctx.beginPath();
+                ctx.moveTo(spike.x, spike.y + spike.height);
+                ctx.lineTo(spike.x + spike.width / 2, spike.y);
+                ctx.lineTo(spike.x + spike.width, spike.y + spike.height);
+                ctx.closePath();
+                ctx.fill();
+            });
+
+            // Draw player
+            ctx.fillStyle = '#3498DB';
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+
+            // Player face
+            ctx.fillStyle = '#FFF';
+            ctx.fillRect(player.x + 8, player.y + 10, 5, 5);
+            ctx.fillRect(player.x + 17, player.y + 10, 5, 5);
+
+            // Player smile
+            ctx.strokeStyle = '#FFF';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(player.x + player.width/2, player.y + 20, 8, 0, Math.PI);
+            ctx.stroke();
+
+            ctx.restore();
+
+            requestAnimationFrame(gameLoop);
         }
     </script>
 </body>
