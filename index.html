@@ -18,19 +18,49 @@
             overflow: hidden;
             touch-action: none;
             height: 100vh;
+            width: 100vw;
+        }
+
+        #orientation-notice {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            color: white;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 1000;
+            font-size: 2em;
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media (orientation: portrait) {
+            #orientation-notice {
+                display: flex !important;
+            }
+            #game-container {
+                display: none;
+            }
         }
 
         #game-container {
-            width: 100%;
+            width: 100vw;
             height: 100vh;
             position: relative;
             background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 50%, #90EE90 100%);
         }
 
         #canvas {
-            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
             width: 100%;
-            height: calc(100vh - 120px);
+            height: 100%;
             image-rendering: pixelated;
             image-rendering: crisp-edges;
         }
@@ -55,21 +85,21 @@
         }
 
         h1 {
-            font-size: 3em;
-            margin-bottom: 20px;
+            font-size: 2.5em;
+            margin-bottom: 15px;
             text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
             color: #FFD700;
         }
 
         .subtitle {
-            font-size: 1.2em;
-            margin-bottom: 30px;
+            font-size: 1em;
+            margin-bottom: 20px;
             opacity: 0.9;
         }
 
         button {
-            padding: 15px 40px;
-            font-size: 1.5em;
+            padding: 12px 30px;
+            font-size: 1.2em;
             background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
             border: none;
             border-radius: 50px;
@@ -87,11 +117,10 @@
         #hud {
             position: absolute;
             top: 10px;
-            left: 0;
-            right: 0;
+            left: 50%;
+            transform: translateX(-50%);
             display: flex;
-            justify-content: space-around;
-            padding: 0 20px;
+            gap: 20px;
             z-index: 10;
         }
 
@@ -100,31 +129,28 @@
             color: white;
             padding: 8px 15px;
             border-radius: 20px;
-            font-size: 1.2em;
+            font-size: 1em;
             font-weight: bold;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
         }
 
         #controls {
             position: absolute;
-            bottom: 0;
+            top: 0;
             left: 0;
             right: 0;
-            height: 120px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 10px 20px;
-            background: rgba(0, 0, 0, 0.3);
+            bottom: 0;
+            pointer-events: none;
             z-index: 10;
         }
 
         .control-btn {
-            width: 70px;
-            height: 70px;
+            position: absolute;
+            width: 80px;
+            height: 80px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.8);
-            border: 3px solid rgba(0, 0, 0, 0.5);
+            background: rgba(255, 255, 255, 0.6);
+            border: 3px solid rgba(0, 0, 0, 0.3);
             font-size: 2em;
             display: flex;
             justify-content: center;
@@ -133,44 +159,63 @@
             user-select: none;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
             transition: transform 0.1s, background 0.1s;
+            pointer-events: auto;
         }
 
         .control-btn:active {
             transform: scale(0.9);
-            background: rgba(255, 255, 255, 1);
+            background: rgba(255, 255, 255, 0.9);
         }
 
-        .d-pad {
-            display: flex;
-            gap: 10px;
+        #left-btn {
+            bottom: 20px;
+            left: 20px;
         }
 
-        #final-score {
-            font-size: 2em;
-            margin: 20px 0;
+        #right-btn {
+            bottom: 20px;
+            left: 120px;
+        }
+
+        #jump-btn {
+            bottom: 20px;
+            right: 20px;
+        }
+
+        #final-score, #final-distance {
+            font-size: 1.5em;
+            margin: 10px 0;
             color: #FFD700;
         }
 
         .instructions {
             text-align: center;
             padding: 0 20px;
-            max-width: 400px;
-            line-height: 1.6;
+            max-width: 500px;
+            line-height: 1.4;
+            font-size: 0.9em;
         }
 
         #music-toggle {
             position: absolute;
             top: 10px;
             right: 10px;
-            width: 50px;
-            height: 50px;
-            font-size: 1.5em;
+            width: 45px;
+            height: 45px;
+            font-size: 1.3em;
             z-index: 101;
             padding: 5px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
         }
     </style>
 </head>
 <body>
+    <div id="orientation-notice">
+        <div>📱➡️📱</div>
+        <div style="margin-top: 20px;">Please rotate your device to landscape mode</div>
+    </div>
+
     <div id="game-container">
         <button id="music-toggle" onclick="toggleMusic()">🔊</button>
 
@@ -178,7 +223,7 @@
             <h1>🏃 Pixel Runner</h1>
             <div class="subtitle">Jump and collect coins!</div>
             <div class="instructions">
-                <p>Use arrow buttons to move left/right and jump. Avoid spikes and collect coins. How far can you go?</p>
+                <p>Use left/right arrows to move and the jump button to leap over obstacles. Collect coins and avoid spikes!</p>
             </div>
             <button onclick="startGame()">START GAME</button>
         </div>
@@ -198,10 +243,8 @@
         <canvas id="canvas"></canvas>
 
         <div id="controls">
-            <div class="d-pad">
-                <div class="control-btn" id="left-btn">⬅️</div>
-                <div class="control-btn" id="right-btn">➡️</div>
-            </div>
+            <div class="control-btn" id="left-btn">⬅️</div>
+            <div class="control-btn" id="right-btn">➡️</div>
             <div class="control-btn" id="jump-btn">⬆️</div>
         </div>
     </div>
@@ -213,10 +256,11 @@
         // Set canvas size
         function resizeCanvas() {
             canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight - 120;
+            canvas.height = window.innerHeight;
         }
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('orientationchange', resizeCanvas);
 
         // Audio Context
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -362,6 +406,28 @@
             jump();
         });
 
+        // Mouse controls for desktop testing
+        document.getElementById('left-btn').addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            keys.left = true;
+        });
+        document.getElementById('left-btn').addEventListener('mouseup', (e) => {
+            e.preventDefault();
+            keys.left = false;
+        });
+        document.getElementById('right-btn').addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            keys.right = true;
+        });
+        document.getElementById('right-btn').addEventListener('mouseup', (e) => {
+            e.preventDefault();
+            keys.right = false;
+        });
+        document.getElementById('jump-btn').addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            jump();
+        });
+
         // Keyboard controls
         window.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowLeft') keys.left = true;
@@ -460,6 +526,7 @@
             if (backgroundMusicInterval) {
                 clearInterval(backgroundMusicInterval);
             }
+            playSound('hit');
             document.getElementById('final-score').textContent = `Coins: ${score}`;
             document.getElementById('final-distance').textContent = `Distance: ${Math.floor(distance)}m`;
             document.getElementById('game-over-screen').style.display = 'flex';
@@ -530,7 +597,6 @@
                     player.x < spike.x + spike.width &&
                     player.y + player.height > spike.y &&
                     player.y < spike.y + spike.height) {
-                    playSound('hit');
                     endGame();
                 }
             });
